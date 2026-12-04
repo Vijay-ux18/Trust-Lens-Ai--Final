@@ -4,7 +4,7 @@ Statically extracts 54 features from raw PE files and defines the dataset prepro
 """
 
 import math
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -34,11 +34,11 @@ def calculate_entropy(data: bytes) -> float:
     return entropy
 
 
-def get_resources(pe: pefile.PE) -> List[Tuple[int, bytes]]:
+def get_resources(pe: pefile.PE) -> list[tuple[int, bytes]]:
     """
     Recursively traverse the resource directory to extract sizes and raw byte contents of resources.
     """
-    resources: List[Tuple[int, bytes]] = []
+    resources: list[tuple[int, bytes]] = []
     if not hasattr(pe, "DIRECTORY_ENTRY_RESOURCE"):
         return resources
 
@@ -83,7 +83,7 @@ def get_version_info_size(pe: pefile.PE) -> int:
     return 0
 
 
-def extract_pe_features(file_bytes: bytes) -> Dict[str, Any]:
+def extract_pe_features(file_bytes: bytes) -> dict[str, Any]:
     """
     Extract 54 static features from a raw PE file byte stream matching the CSV dataset schema.
     """
@@ -159,7 +159,9 @@ def extract_pe_features(file_bytes: bytes) -> Dict[str, Any]:
         sections_min_virtualsize = float(np.min(sections_virtual_sizes))
         section_max_virtualsize = float(np.max(sections_virtual_sizes))
     else:
-        sections_mean_virtualsize = sections_min_virtualsize = section_max_virtualsize = 0.0
+        sections_mean_virtualsize = sections_min_virtualsize = (
+            section_max_virtualsize
+        ) = 0.0
 
     # 4. Imports and Dynamic Linking
     imports_nb_dll = 0
@@ -275,7 +277,7 @@ def extract_pe_features(file_bytes: bytes) -> Dict[str, Any]:
     }
 
 
-def preprocess_dataset(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:
+def preprocess_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     """
     Clean the raw input DataFrame by removing identifier fields,
     resolving duplicate/contradictory records, and splitting into features (X) and label (y).
@@ -317,7 +319,10 @@ def get_preprocessor_pipeline(X: pd.DataFrame) -> ColumnTransformer:
 
     # Numeric Pipeline: Median Imputation + StandardScaler
     numeric_transformer = Pipeline(
-        steps=[("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler())]
+        steps=[
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+        ]
     )
 
     # Categorical Pipeline: Most Frequent Imputation + OneHotEncoder

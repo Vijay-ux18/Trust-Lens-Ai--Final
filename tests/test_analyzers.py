@@ -5,8 +5,6 @@ Unit Tests for plugin analyzers and normalizations.
 import io
 import zipfile
 
-import pytest
-
 from btech.analyzers.archive import ArchiveAnalyzer
 from btech.analyzers.image import ImageAnalyzer
 from btech.analyzers.normalization import FeatureNormalizer
@@ -17,9 +15,7 @@ from btech.analyzers.script import ScriptAnalyzer
 
 def test_pdf_analyzer():
     analyzer = PDFAnalyzer()
-    dummy_pdf = (
-        b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R /JS (alert(1)) >>\nendobj\n%%EOF"
-    )
+    dummy_pdf = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R /JS (alert(1)) >>\nendobj\n%%EOF"
 
     assert analyzer.can_handle("pdf", dummy_pdf) is True
     assert analyzer.can_handle("txt", b"not a pdf") is False

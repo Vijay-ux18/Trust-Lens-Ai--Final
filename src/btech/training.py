@@ -3,20 +3,28 @@ Module 2a: ML Model Training.
 Defines functions to train baseline candidate classifiers and run hyperparameter tuning.
 """
 
-from typing import Any, Dict
+from typing import Any
 
-from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import (
+    AdaBoostClassifier,
+    GradientBoostingClassifier,
+    RandomForestClassifier,
+)
 from sklearn.model_selection import RandomizedSearchCV
 
 
-def train_candidate_models(X_train: Any, y_train: Any) -> Dict[str, Any]:
+def train_candidate_models(X_train: Any, y_train: Any) -> dict[str, Any]:
     """
     Train and return the baseline classifiers: Random Forest, AdaBoost, and Gradient Boosting.
     """
     models = {
-        "Random Forest": RandomForestClassifier(n_estimators=50, random_state=42, n_jobs=-1),
+        "Random Forest": RandomForestClassifier(
+            n_estimators=50, random_state=42, n_jobs=-1
+        ),
         "AdaBoost": AdaBoostClassifier(n_estimators=50, random_state=42),
-        "Gradient Boosting": GradientBoostingClassifier(n_estimators=50, random_state=42),
+        "Gradient Boosting": GradientBoostingClassifier(
+            n_estimators=50, random_state=42
+        ),
     }
 
     for name, model in models.items():

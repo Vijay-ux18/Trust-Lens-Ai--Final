@@ -49,7 +49,10 @@ def test_explain_prediction_fallback() -> None:
 def test_explain_prediction_rf() -> None:
     """Verify explain_prediction path contribution logic for Random Forest."""
     X_train = pd.DataFrame(
-        {"Machine": [332, 100, 332, 100, 332], "Characteristics": [258, 12, 258, 12, 258]}
+        {
+            "Machine": [332, 100, 332, 100, 332],
+            "Characteristics": [258, 12, 258, 12, 258],
+        }
     )
     y_train = pd.Series([1, 0, 1, 0, 1])
 

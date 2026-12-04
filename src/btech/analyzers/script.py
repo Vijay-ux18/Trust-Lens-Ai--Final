@@ -3,7 +3,7 @@ Script Code Static Analyzer (PS1, VBS, JS, BAT, MSI).
 """
 
 import re
-from typing import Any, Dict
+from typing import Any
 
 from btech.analyzers.base import BaseAnalyzer, calculate_entropy
 
@@ -15,9 +15,20 @@ class ScriptAnalyzer(BaseAnalyzer):
 
     def can_handle(self, extension: str, file_bytes: bytes) -> bool:
         # Matches script and plain text document extensions
-        return extension in ["bat", "ps1", "js", "vbs", "cmd", "sh", "py", "msi", "txt", "csv"]
+        return extension in [
+            "bat",
+            "ps1",
+            "js",
+            "vbs",
+            "cmd",
+            "sh",
+            "py",
+            "msi",
+            "txt",
+            "csv",
+        ]
 
-    def extract_features(self, file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    def extract_features(self, file_bytes: bytes, filename: str) -> dict[str, Any]:
         entropy = calculate_entropy(file_bytes)
 
         # Convert to string context safely
@@ -71,7 +82,9 @@ class ScriptAnalyzer(BaseAnalyzer):
             obfuscation_score += 2
 
         # Check for VBS obfuscation keyword chr() or JavaScript String.fromCharCode
-        char_converts = content_lower.count("chr(") + content_lower.count("fromcharcode")
+        char_converts = content_lower.count("chr(") + content_lower.count(
+            "fromcharcode"
+        )
         if char_converts > 5:
             obfuscation_score += 2
 
@@ -90,7 +103,9 @@ class ScriptAnalyzer(BaseAnalyzer):
 
         ext = filename.split(".")[-1].lower() if "." in filename else "js"
         file_format = (
-            f"{ext.upper()} Document" if ext in ["txt", "csv"] else f"{ext.upper()} Script"
+            f"{ext.upper()} Document"
+            if ext in ["txt", "csv"]
+            else f"{ext.upper()} Script"
         )
 
         return {

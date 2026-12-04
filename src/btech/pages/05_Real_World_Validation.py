@@ -14,7 +14,7 @@ SRC_ROOT = Path(__file__).resolve().parents[1]
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from btech.real_world_evaluation import evaluate_samples  # noqa: E402
+from btech.real_world_evaluation import evaluate_samples
 
 st.set_page_config(
     page_title="TrustLens AI - Real-World Validation",
@@ -60,9 +60,35 @@ with col1:
         "🟢 Benign / legitimate files",
         accept_multiple_files=True,
         type=[
-            "pdf", "doc", "docx", "docm", "xls", "xlsx", "xlsm", "ppt", "pptx",
-            "pptm", "zip", "rar", "tar", "gz", "apk", "ps1", "js", "py", "bat",
-            "vbs", "sh", "cmd", "txt", "csv", "jpg", "jpeg", "png", "gif", "bmp",
+            "pdf",
+            "doc",
+            "docx",
+            "docm",
+            "xls",
+            "xlsx",
+            "xlsm",
+            "ppt",
+            "pptx",
+            "pptm",
+            "zip",
+            "rar",
+            "tar",
+            "gz",
+            "apk",
+            "ps1",
+            "js",
+            "py",
+            "bat",
+            "vbs",
+            "sh",
+            "cmd",
+            "txt",
+            "csv",
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "bmp",
         ],
         key="real_world_benign",
     )
@@ -72,9 +98,35 @@ with col2:
         "🔴 Malicious files",
         accept_multiple_files=True,
         type=[
-            "pdf", "doc", "docx", "docm", "xls", "xlsx", "xlsm", "ppt", "pptx",
-            "pptm", "zip", "rar", "tar", "gz", "apk", "ps1", "js", "py", "bat",
-            "vbs", "sh", "cmd", "txt", "csv", "jpg", "jpeg", "png", "gif", "bmp",
+            "pdf",
+            "doc",
+            "docx",
+            "docm",
+            "xls",
+            "xlsx",
+            "xlsm",
+            "ppt",
+            "pptx",
+            "pptm",
+            "zip",
+            "rar",
+            "tar",
+            "gz",
+            "apk",
+            "ps1",
+            "js",
+            "py",
+            "bat",
+            "vbs",
+            "sh",
+            "cmd",
+            "txt",
+            "csv",
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "bmp",
         ],
         key="real_world_malicious",
     )
@@ -120,7 +172,9 @@ if st.button("Run Real-World Validation", type="primary", use_container_width=Tr
             c1, c2, c3, c4 = st.columns(4)
             c1.metric("Accuracy", f"{metrics['accuracy'] * 100:.2f}%")
             c2.metric("Malicious Recall", f"{metrics['malicious_recall'] * 100:.2f}%")
-            c3.metric("Malicious Precision", f"{metrics['malicious_precision'] * 100:.2f}%")
+            c3.metric(
+                "Malicious Precision", f"{metrics['malicious_precision'] * 100:.2f}%"
+            )
             c4.metric("Malicious F1", f"{metrics['malicious_f1'] * 100:.2f}%")
 
             if metrics.get("roc_auc") is not None:
@@ -131,8 +185,16 @@ if st.button("Run Real-World Validation", type="primary", use_container_width=Tr
             st.dataframe(
                 pd.DataFrame(
                     [
-                        {"Actual": "Malicious", "Predicted Malicious": cm["tp"], "Predicted Benign": cm["fn"]},
-                        {"Actual": "Benign", "Predicted Malicious": cm["fp"], "Predicted Benign": cm["tn"]},
+                        {
+                            "Actual": "Malicious",
+                            "Predicted Malicious": cm["tp"],
+                            "Predicted Benign": cm["fn"],
+                        },
+                        {
+                            "Actual": "Benign",
+                            "Predicted Malicious": cm["fp"],
+                            "Predicted Benign": cm["tn"],
+                        },
                     ]
                 ),
                 use_container_width=True,
@@ -141,8 +203,12 @@ if st.button("Run Real-World Validation", type="primary", use_container_width=Tr
 
             st.subheader("File-Level Results")
             display_cols = [
-                "filename", "analyzer", "actual_label", "predicted_label",
-                "benign_probability", "correct",
+                "filename",
+                "analyzer",
+                "actual_label",
+                "predicted_label",
+                "benign_probability",
+                "correct",
             ]
             st.dataframe(
                 results[display_cols],
@@ -161,6 +227,7 @@ if st.button("Run Real-World Validation", type="primary", use_container_width=Tr
                 mime="text/csv",
             )
             import json
+
             st.download_button(
                 "Download Evaluation Metrics (JSON)",
                 data=json.dumps(metrics, indent=2).encode("utf-8"),

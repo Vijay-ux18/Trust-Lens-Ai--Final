@@ -2,7 +2,6 @@
 Unit tests for Module 2b: ML Model Evaluation.
 """
 
-import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold
@@ -12,7 +11,9 @@ from btech.evaluation import compute_evaluation_metrics, evaluate_with_cv
 
 def test_evaluate_with_cv() -> None:
     """Verify cross-validation returns validation scores for candidate models."""
-    X_train = pd.DataFrame({"num__Machine": [332] * 20, "num__SizeOfOptionalHeader": [224] * 20})
+    X_train = pd.DataFrame(
+        {"num__Machine": [332] * 20, "num__SizeOfOptionalHeader": [224] * 20}
+    )
     y_train = pd.Series([1, 0] * 10)
 
     models = {"Random Forest": RandomForestClassifier(n_estimators=10, random_state=42)}

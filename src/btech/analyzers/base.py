@@ -4,7 +4,7 @@ Base class for format-specific static file analyzers.
 
 import math
 from collections import Counter
-from typing import Any, Dict
+from typing import Any
 
 
 def calculate_entropy(file_bytes: bytes) -> float:
@@ -40,7 +40,7 @@ class BaseAnalyzer:
         """
         raise NotImplementedError("Analyzers must implement can_handle()")
 
-    def extract_features(self, file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    def extract_features(self, file_bytes: bytes, filename: str) -> dict[str, Any]:
         """
         Extract security-relevant features from the file bytes.
 

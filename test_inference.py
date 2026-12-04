@@ -1,4 +1,5 @@
 from btech.predict import TrustLensPredictor
+
 predictor = TrustLensPredictor()
 predictor.load_assets()
 clean_features = {
@@ -12,7 +13,7 @@ clean_features = {
     "has_masquerading": 0.0,
     "metadata_density": 0.5,
     "suspicious_indicators_count": 0.0,
-    "file_format": "Test Document"
+    "file_format": "Test Document",
 }
 dirty_features = {
     "file_size_kb": 10.0,
@@ -25,10 +26,12 @@ dirty_features = {
     "has_masquerading": 1.0,
     "metadata_density": 0.1,
     "suspicious_indicators_count": 5.0,
-    "file_format": "Executable"
+    "file_format": "Executable",
 }
 import pandas as pd
+
 from btech.analyzers.normalization import FeatureNormalizer
+
 ordered_cols = FeatureNormalizer.get_feature_list()
 
 df_clean = pd.DataFrame([clean_features])[ordered_cols]

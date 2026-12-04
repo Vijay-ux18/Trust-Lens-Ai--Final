@@ -7,7 +7,6 @@ scan local executable files, or start the Streamlit web UI.
 import json
 import os
 import sys
-from typing import List
 
 from btech.pipeline import run_pipeline
 from btech.predict import TrustLensPredictor
@@ -18,7 +17,9 @@ def print_usage() -> None:
     print("TrustLens AI - Command Line Tool")
     print("Usage:")
     print("  python -m btech.main train           Train the machine learning model")
-    print("  python -m btech.main scan <file>     Perform static security scan on a file")
+    print(
+        "  python -m btech.main scan <file>     Perform static security scan on a file"
+    )
     print("  python -m btech.main ui              Start the Streamlit Web Application")
 
 
@@ -70,7 +71,7 @@ def handle_ui() -> None:
         sys.exit(1)
 
 
-def main(args: List[str]) -> None:
+def main(args: list[str]) -> None:
     """Parse CLI arguments and dispatch commands."""
     if len(args) < 1:
         print_usage()

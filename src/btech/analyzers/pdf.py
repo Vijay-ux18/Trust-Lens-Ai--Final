@@ -3,7 +3,7 @@ PDF File Static Analyzer.
 """
 
 import re
-from typing import Any, Dict
+from typing import Any
 
 from btech.analyzers.base import BaseAnalyzer, calculate_entropy
 
@@ -15,16 +15,20 @@ class PDFAnalyzer(BaseAnalyzer):
 
     def can_handle(self, extension: str, file_bytes: bytes) -> bool:
         # Check if PDF extension or matches standard PDF magic header '%PDF'
-        return extension == "pdf" or (len(file_bytes) >= 4 and file_bytes[:4] == b"%PDF")
+        return extension == "pdf" or (
+            len(file_bytes) >= 4 and file_bytes[:4] == b"%PDF"
+        )
 
-    def extract_features(self, file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    def extract_features(self, file_bytes: bytes, filename: str) -> dict[str, Any]:
         entropy = calculate_entropy(file_bytes)
 
         # Statically scan raw bytes for PDF keywords
         js_count = len(re.findall(b"/JS|/JavaScript", file_bytes, re.IGNORECASE))
         uri_count = len(re.findall(b"/URI|/GoTo", file_bytes, re.IGNORECASE))
         embed_count = len(
-            re.findall(b"/EmbeddedFiles|/EmbeddedFile|/Filespec", file_bytes, re.IGNORECASE)
+            re.findall(
+                b"/EmbeddedFiles|/EmbeddedFile|/Filespec", file_bytes, re.IGNORECASE
+            )
         )
         is_encrypted = 1 if b"/Encrypt" in file_bytes else 0
 

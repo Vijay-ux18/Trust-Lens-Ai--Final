@@ -11,13 +11,13 @@ from btech.analyzers.pdf import PDFAnalyzer
 from btech.analyzers.script import ScriptAnalyzer
 
 __all__ = [
+    "ArchiveAnalyzer",
     "BaseAnalyzer",
-    "PDFAnalyzer",
     "DocAnalyzer",
     "ExcelAnalyzer",
-    "PowerPointAnalyzer",
     "ExecutableAnalyzer",
-    "ArchiveAnalyzer",
-    "ScriptAnalyzer",
     "ImageAnalyzer",
+    "PDFAnalyzer",
+    "PowerPointAnalyzer",
+    "ScriptAnalyzer",
 ]

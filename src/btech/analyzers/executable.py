@@ -2,7 +2,7 @@
 Windows Executable Static Analyzer.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import pefile
 
@@ -20,7 +20,7 @@ class ExecutableAnalyzer(BaseAnalyzer):
         has_mz = len(file_bytes) >= 2 and file_bytes[:2] == b"MZ"
         return is_pe_ext or has_mz
 
-    def extract_features(self, file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    def extract_features(self, file_bytes: bytes, filename: str) -> dict[str, Any]:
         try:
             # Reuses standard PE parsing logic
             features = extract_pe_features(file_bytes)

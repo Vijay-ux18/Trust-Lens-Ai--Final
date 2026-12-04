@@ -2,7 +2,6 @@
 Unit tests for Module 2c: ML Asset Serialization.
 """
 
-import os
 from unittest.mock import MagicMock, patch
 
 from btech.save_model import load_assets, save_assets

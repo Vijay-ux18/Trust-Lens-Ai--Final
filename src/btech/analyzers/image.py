@@ -3,7 +3,7 @@ Image File Static Analyzer (EXIF and Dimensions Metadata Only).
 """
 
 import io
-from typing import Any, Dict
+from typing import Any
 
 from btech.analyzers.base import BaseAnalyzer, calculate_entropy
 
@@ -16,7 +16,7 @@ class ImageAnalyzer(BaseAnalyzer):
     def can_handle(self, extension: str, file_bytes: bytes) -> bool:
         return extension in ["jpg", "jpeg", "png", "gif", "bmp"]
 
-    def extract_features(self, file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    def extract_features(self, file_bytes: bytes, filename: str) -> dict[str, Any]:
         entropy = calculate_entropy(file_bytes)
 
         width = 0

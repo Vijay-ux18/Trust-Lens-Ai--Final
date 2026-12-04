@@ -54,7 +54,6 @@ def test_predict_file_simulated_mode() -> None:
     # Create dummy bytes resembling text
     dummy_text = b"dummy text not a PE file"
 
-    import pytest
     # We removed mock mode and expect a RuntimeError instead
     with pytest.raises(RuntimeError, match="ML Models are not loaded"):
         predictor.predict_file(dummy_text, filename="doc.txt")

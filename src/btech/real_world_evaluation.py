@@ -18,8 +18,9 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 import joblib
 import numpy as np
@@ -28,15 +29,15 @@ from sklearn.metrics import (
     accuracy_score,
     classification_report,
     confusion_matrix,
+    f1_score,
     precision_score,
     recall_score,
-    f1_score,
     roc_auc_score,
 )
 
+from btech.analyzers.archive import ArchiveAnalyzer
 from btech.analyzers.base import BaseAnalyzer
 from btech.analyzers.executable import ExecutableAnalyzer
-from btech.analyzers.archive import ArchiveAnalyzer
 from btech.analyzers.image import ImageAnalyzer
 from btech.analyzers.normalization import FeatureNormalizer
 from btech.analyzers.office import DocAnalyzer, ExcelAnalyzer, PowerPointAnalyzer
@@ -49,10 +50,35 @@ PREPROCESSOR_PATH = ROOT / "Models" / "multiformat_preprocessor.joblib"
 DEFAULT_OUTPUT_DIR = ROOT / "data" / "real_world_evaluation"
 
 SUPPORTED_EXTENSIONS = {
-    "pdf", "doc", "docx", "docm", "xls", "xlsx", "xlsm",
-    "ppt", "pptx", "pptm", "zip", "rar", "tar", "gz", "apk",
-    "ps1", "js", "py", "bat", "vbs", "sh", "cmd", "txt", "csv",
-    "jpg", "jpeg", "png", "gif", "bmp",
+    "pdf",
+    "doc",
+    "docx",
+    "docm",
+    "xls",
+    "xlsx",
+    "xlsm",
+    "ppt",
+    "pptx",
+    "pptm",
+    "zip",
+    "rar",
+    "tar",
+    "gz",
+    "apk",
+    "ps1",
+    "js",
+    "py",
+    "bat",
+    "vbs",
+    "sh",
+    "cmd",
+    "txt",
+    "csv",
+    "jpg",
+    "jpeg",
+    "png",
+    "gif",
+    "bmp",
 }
 
 ANALYZERS: list[BaseAnalyzer] = [
@@ -116,7 +142,9 @@ def evaluate_samples(
         label = int(sample["label"])
 
         if label not in (0, 1):
-            raise ValueError(f"Invalid label for {filename}: use 0=malicious or 1=benign")
+            raise ValueError(
+                f"Invalid label for {filename}: use 0=malicious or 1=benign"
+            )
 
         try:
             common, analyzer_name = _common_features(filename, raw)

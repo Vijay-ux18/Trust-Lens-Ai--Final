@@ -4,6 +4,7 @@ The module computes SHA-256 locally and, when a VIRUSTOTAL_API_KEY is supplied,
 queries VirusTotal for that hash only. The file bytes are never uploaded.
 This is supporting threat intelligence, not ML accuracy.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -46,16 +47,26 @@ def lookup_virustotal_hash(file_bytes: bytes, timeout: float = 8.0) -> dict[str,
         return result
 
     if response.status_code == 404:
-        result.update(status="not_found", known=False, note="Hash was not found in the provider database.")
+        result.update(
+            status="not_found",
+            known=False,
+            note="Hash was not found in the provider database.",
+        )
         return result
     if response.status_code == 429:
-        result.update(status="rate_limited", note="Provider rate limit reached; try again later.")
+        result.update(
+            status="rate_limited", note="Provider rate limit reached; try again later."
+        )
         return result
     if response.status_code == 401:
-        result.update(status="unauthorized", note="The configured API key was rejected.")
+        result.update(
+            status="unauthorized", note="The configured API key was rejected."
+        )
         return result
     if not response.ok:
-        result.update(status="error", note=f"Provider returned HTTP {response.status_code}.")
+        result.update(
+            status="error", note=f"Provider returned HTTP {response.status_code}."
+        )
         return result
 
     try:

@@ -2,11 +2,9 @@
 Unit tests for Module 2: ML Pipeline & Training Orchestrator.
 """
 
-import os
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
-import pytest
 
 from btech.pipeline import load_and_preprocess, run_pipeline
 
@@ -62,7 +60,12 @@ def test_run_pipeline_orchestrator(
     mock_train.return_value = mock_models
 
     mock_eval.return_value = {
-        "Random Forest": {"Accuracy": 0.99, "Precision": 0.99, "Recall": 0.99, "F1-Score": 0.99}
+        "Random Forest": {
+            "Accuracy": 0.99,
+            "Precision": 0.99,
+            "Recall": 0.99,
+            "F1-Score": 0.99,
+        }
     }
 
     mock_best_model = MagicMock()

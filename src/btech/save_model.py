@@ -4,7 +4,7 @@ Handles saving and loading the model and preprocessing pipeline assets.
 """
 
 import os
-from typing import Any, Optional, Tuple
+from typing import Any
 
 import joblib
 
@@ -23,8 +23,9 @@ def save_assets(
 
 
 def load_assets(
-    model_path: str = "models/malware_model.joblib", preprocessor_path: str = "models/preprocessor.joblib"
-) -> Tuple[Optional[Any], Optional[Any]]:
+    model_path: str = "models/malware_model.joblib",
+    preprocessor_path: str = "models/preprocessor.joblib",
+) -> tuple[Any | None, Any | None]:
     """
     Deserialize and load the model classifier and preprocessor ColumnTransformer from disk.
 
@@ -43,7 +44,6 @@ def load_assets(
             real_path = os.path.realpath(path_str)
             # Check if path is outside the designated workspace base path
             if os.path.commonpath([real_path, workspace_root]) != workspace_root:
-
                 raise PermissionError(
                     f"Security Block: Model asset path '{path_str}' lies outside "
                     f"the trusted workspace directory '{workspace_root}'."

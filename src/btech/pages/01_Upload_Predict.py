@@ -9,6 +9,7 @@ import logging
 import os
 import sys
 import traceback
+
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -16,13 +17,12 @@ import streamlit as st
 logger = logging.getLogger("btech.scanner_ui")
 
 # Add src to sys.path so btech module can be imported without installation
-import os
-import sys
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+
+from btech.hash_reputation import lookup_virustotal_hash
 from btech.predict import TrustLensPredictor
 from btech.report import generate_pdf_report
-from btech.hash_reputation import lookup_virustotal_hash
 
 # Configure page settings
 st.set_page_config(
@@ -192,7 +192,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown("<h1 class='page-title'>📤 Upload & Analyze Binary</h1>", unsafe_allow_html=True)
+st.markdown(
+    "<h1 class='page-title'>📤 Upload & Analyze Binary</h1>", unsafe_allow_html=True
+)
 st.markdown(
     "<p class='page-desc'>Submit documents, scripts, executables, or compressed packages for zero-execution structural assessment and risk scores.</p>",
     unsafe_allow_html=True,
@@ -218,11 +220,33 @@ predictor.load_assets()
 uploaded_file = st.file_uploader(
     "Drag and drop files here or browse local folders",
     type=[
-        "exe", "dll", "sys", "pdf", "doc", "docx", "docm", "xls", "xlsx", "xlsm", "ppt", "pptx", "pptm",
-        "txt", "csv", "zip", "rar", "msi", "bat", "ps1", "js", "vbs", "apk",
-        "jpg", "png",
+        "exe",
+        "dll",
+        "sys",
+        "pdf",
+        "doc",
+        "docx",
+        "docm",
+        "xls",
+        "xlsx",
+        "xlsm",
+        "ppt",
+        "pptx",
+        "pptm",
+        "txt",
+        "csv",
+        "zip",
+        "rar",
+        "msi",
+        "bat",
+        "ps1",
+        "js",
+        "vbs",
+        "apk",
+        "jpg",
+        "png",
     ],
-    label_visibility="collapsed"
+    label_visibility="collapsed",
 )
 
 if uploaded_file is not None:
@@ -263,7 +287,9 @@ if uploaded_file is not None:
             elif risk_category == "Low":
                 card_class = "low-risk"
                 risk_color = "#3b82f6"
-                terminal_badge = "<span class='terminal-success-badge'>[LOW RISK]</span>"
+                terminal_badge = (
+                    "<span class='terminal-success-badge'>[LOW RISK]</span>"
+                )
                 risk_desc = "Legitimate signature matches. File features are safe with expected structural flags."
             elif risk_category == "Medium":
                 card_class = "medium-risk"
@@ -278,13 +304,15 @@ if uploaded_file is not None:
             else:  # Critical
                 card_class = "critical-risk"
                 risk_color = "#7f1d1d"
-                terminal_badge = "<span class='terminal-alert-badge'>[CRITICAL THREAT]</span>"
+                terminal_badge = (
+                    "<span class='terminal-alert-badge'>[CRITICAL THREAT]</span>"
+                )
                 risk_desc = "Active evasion, spoofed document extensions, or highly malicious code structures found."
 
             # Simple hash/reputation summary
             reputation_status = reputation.get("status", "not_checked")
             if reputation_status == "found":
-                rep_text = f"Known reputation match: {reputation.get("detection_count", 0)}/{reputation.get("total_engines", 0)} engines"
+                rep_text = f"Known reputation match: {reputation.get('detection_count', 0)}/{reputation.get('total_engines', 0)} engines"
                 rep_class = "ti-alert"
             elif reputation_status == "not_found":
                 rep_text = "No match found in the configured reputation provider"
@@ -293,11 +321,14 @@ if uploaded_file is not None:
                 rep_text = "External reputation not checked"
                 rep_class = "ti-muted"
 
-            st.markdown("<div class='tl-section-heading'>🔎 Threat Intelligence</div>", unsafe_allow_html=True)
+            st.markdown(
+                "<div class='tl-section-heading'>🔎 Threat Intelligence</div>",
+                unsafe_allow_html=True,
+            )
             st.markdown(
                 f"""
                 <div class='threat-card'>
-                    <div class='threat-row'><span class='threat-label'>SHA-256</span><code>{html.escape(reputation.get('sha256','')[:24])}…</code></div>
+                    <div class='threat-row'><span class='threat-label'>SHA-256</span><code>{html.escape(reputation.get("sha256", "")[:24])}…</code></div>
                     <div class='threat-row'><span class='threat-label'>External reputation</span><span class='{rep_class}'>{html.escape(rep_text)}</span></div>
                     <div class='threat-note'>Hash-only lookup. The uploaded file is not sent to the reputation provider. External reputation is supporting evidence, not the ML prediction.</div>
                 </div>
@@ -306,7 +337,9 @@ if uploaded_file is not None:
             )
 
             # Save scan details to history
-            history_exists = any(h["filename"] == file_name for h in st.session_state.scan_history)
+            history_exists = any(
+                h["filename"] == file_name for h in st.session_state.scan_history
+            )
             if not history_exists:
                 st.session_state.scan_history.append(
                     {
@@ -332,9 +365,20 @@ if uploaded_file is not None:
                         mode="gauge+number",
                         value=trust_score,
                         domain={"x": [0, 1], "y": [0, 1]},
-                        number={"suffix": "%", "font": {"size": 28, "family": "Outfit", "color": "#d7dae2"}},
+                        number={
+                            "suffix": "%",
+                            "font": {
+                                "size": 28,
+                                "family": "Outfit",
+                                "color": "#d7dae2",
+                            },
+                        },
                         gauge={
-                            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#94a3b8"},
+                            "axis": {
+                                "range": [0, 100],
+                                "tickwidth": 1,
+                                "tickcolor": "#94a3b8",
+                            },
                             "bar": {"color": "#6366f1", "thickness": 0.25},
                             "bgcolor": "#f8fafc",
                             "borderwidth": 1,
@@ -403,8 +447,11 @@ if uploaded_file is not None:
                 )
 
                 # 4. Diagnostic Log Block
-                st.markdown("<div class='tl-section-heading'>📝 Security Diagnostic Report</div>", unsafe_allow_html=True)
-                
+                st.markdown(
+                    "<div class='tl-section-heading'>📝 Security Diagnostic Report</div>",
+                    unsafe_allow_html=True,
+                )
+
                 reasons_str = "\n".join(f"✓ {r}" for r in result["reasons"])
                 if not reasons_str:
                     reasons_str = "✓ No structural anomalies identified."
@@ -414,11 +461,11 @@ if uploaded_file is not None:
                     SYSTEM STATUS      : ACTIVE<br>
                     RISK ATTRIBUTION   : {terminal_badge}<br>
                     TRUST SCORE INDEX  : {int(trust_score)} / 100<br>
-                    MODEL CONFIDENCE   : {result['confidence']}%<br><br>
+                    MODEL CONFIDENCE   : {result["confidence"]}%<br><br>
                     <strong>[Triggered Rules & Indicators]</strong><br>
-                    {reasons_str.replace('\n', '<br>')}<br><br>
+                    {reasons_str.replace("\n", "<br>")}<br><br>
                     <strong>[Analyst Recommendation]</strong><br>
-                    {result['recommendation']}
+                    {result["recommendation"]}
                 </div>
                 """
                 st.markdown(report_block, unsafe_allow_html=True)
@@ -442,15 +489,20 @@ if uploaded_file is not None:
                         file_name=f"TrustLens_Report_{file_name.replace('.', '_')}.pdf",
                         mime="application/pdf",
                     )
-                except Exception as pdf_err:
+                except Exception:
                     logger.exception("PDF report compilation failed.")
-                    st.error("Analysis complete, but PDF report generation failed due to an internal error.")
+                    st.error(
+                        "Analysis complete, but PDF report generation failed due to an internal error."
+                    )
 
         except Exception as e:
             logger.exception("File scan analysis pipeline failed.")
             import traceback
+
             traceback.print_exc()
-            st.error(f"Unable to analyze the uploaded file. An internal error occurred. {e}")
+            st.error(
+                f"Unable to analyze the uploaded file. An internal error occurred. {e}"
+            )
 
 else:
     # Empty Upload state

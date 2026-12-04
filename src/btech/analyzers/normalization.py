@@ -2,8 +2,7 @@
 Feature Normalization & Common Feature Vector Mapping Service.
 """
 
-import os
-from typing import Any, Dict, List
+from typing import Any
 
 
 class FeatureNormalizer:
@@ -12,7 +11,7 @@ class FeatureNormalizer:
     """
 
     @staticmethod
-    def map_to_common_vector(features: Dict[str, Any], filename: str) -> Dict[str, Any]:
+    def map_to_common_vector(features: dict[str, Any], filename: str) -> dict[str, Any]:
         # Determine file extension type
         ext = filename.split(".")[-1].lower() if "." in filename else ""
         is_pe_extension = ext in ["exe", "dll", "sys", "ocx", "drv", "scr", "bin"]
@@ -25,22 +24,24 @@ class FeatureNormalizer:
 
         # 3. Executable Code
         has_executable_code = 0.0
-        if is_pe_extension:
-            has_executable_code = 1.0
-        elif features.get("js_count", 0) > 0 or features.get("has_macros", 0) == 1:
-            has_executable_code = 1.0
-        elif features.get("executable_contents", 0) > 0:
-            has_executable_code = 1.0
-        elif features.get("suspicious_commands_count", 0) > 0:
+        if (
+            is_pe_extension
+            or features.get("js_count", 0) > 0
+            or features.get("has_macros", 0) == 1
+            or features.get("executable_contents", 0) > 0
+            or features.get("suspicious_commands_count", 0) > 0
+        ):
             has_executable_code = 1.0
 
         # 4. Obfuscation
         has_obfuscation = 0.0
-        if features.get("obfuscation_score", 0) > 3:
-            has_obfuscation = 1.0
-        elif is_pe_extension and features.get("SectionsMaxEntropy", 0.0) > 7.2:
-            has_obfuscation = 1.0
-        elif ext in ["zip", "rar"] and entropy > 7.4:
+        if (
+            features.get("obfuscation_score", 0) > 3
+            or is_pe_extension
+            and features.get("SectionsMaxEntropy", 0.0) > 7.2
+            or ext in ["zip", "rar"]
+            and entropy > 7.4
+        ):
             has_obfuscation = 1.0
 
         # 5. Network Indicators
@@ -53,18 +54,21 @@ class FeatureNormalizer:
 
         # 6. Macros or Scripts
         has_macros_or_scripts = 0.0
-        if features.get("has_macros", 0) == 1 or features.get("js_count", 0) > 0:
-            has_macros_or_scripts = 1.0
-        elif ext in ["js", "vbs", "ps1", "bat", "cmd", "sh"]:
-            has_macros_or_scripts = 1.0
-        elif features.get("script_contents", 0) > 0:
+        if (
+            features.get("has_macros", 0) == 1
+            or features.get("js_count", 0) > 0
+            or ext in ["js", "vbs", "ps1", "bat", "cmd", "sh"]
+            or features.get("script_contents", 0) > 0
+        ):
             has_macros_or_scripts = 1.0
 
         # 7. Encrypted or Packed
         is_encrypted_or_packed = 0.0
-        if features.get("is_encrypted", 0) == 1:
-            is_encrypted_or_packed = 1.0
-        elif is_pe_extension and features.get("SectionsMaxEntropy", 0.0) > 7.2:
+        if (
+            features.get("is_encrypted", 0) == 1
+            or is_pe_extension
+            and features.get("SectionsMaxEntropy", 0.0) > 7.2
+        ):
             is_encrypted_or_packed = 1.0
 
         # 8. Masquerading
@@ -74,9 +78,11 @@ class FeatureNormalizer:
         if "Executable" in file_format or "Library" in file_format:
             if not is_pe_extension:
                 has_masquerading = 1.0
-        elif is_pe_extension and file_format == "Malformed Executable":
-            has_masquerading = 1.0
-        elif features.get("extension_mismatch"):
+        elif (
+            is_pe_extension
+            and file_format == "Malformed Executable"
+            or features.get("extension_mismatch")
+        ):
             has_masquerading = 1.0
 
         # 9. Metadata Density
@@ -97,7 +103,7 @@ class FeatureNormalizer:
             susp_count += 1.0
         if has_masquerading == 1.0:
             susp_count += 2.0  # double weight for active bypass
-            
+
         if features.get("nested_suspicious_file_count", 0) > 0:
             susp_count += 1.0
         if features.get("archive_analysis_limited") == 1:
@@ -119,7 +125,7 @@ class FeatureNormalizer:
         }
 
     @staticmethod
-    def get_feature_list() -> List[str]:
+    def get_feature_list() -> list[str]:
         """Return the ordered list of keys for mapping to model input arrays."""
         return [
             "file_size_kb",

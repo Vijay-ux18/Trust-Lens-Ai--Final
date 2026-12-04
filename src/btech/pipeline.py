@@ -42,12 +42,13 @@ def download_dataset() -> None:
             response = requests.get(DATA_URL, stream=True, timeout=60)
             response.raise_for_status()
             with open(GZ_PATH, "wb") as f:
-                for chunk in response.iter_content(chunk_size=8192):
-                    f.write(chunk)
+                f.writelines(response.iter_content(chunk_size=8192))
             print("Download complete.")
         except Exception as e:
             print(f"\n[WARNING] Network download failed: {e}")
-            print("To run the training pipeline offline, please manually download the CSV from:")
+            print(
+                "To run the training pipeline offline, please manually download the CSV from:"
+            )
             print(f"  {DATA_URL}")
             print(f"And place the extracted file at: {CSV_PATH}")
             raise FileNotFoundError(
@@ -75,7 +76,9 @@ def load_and_preprocess() -> tuple[pd.DataFrame, pd.Series]:
     df = pd.read_csv(CSV_PATH, sep="|")
     print(f"Initial raw dataset shape: {df.shape}")
     X, y = preprocess_dataset(df)
-    print(f"Features shape: {X.shape}, label distribution: {dict(y.value_counts(normalize=True))}")
+    print(
+        f"Features shape: {X.shape}, label distribution: {dict(y.value_counts(normalize=True))}"
+    )
     return X, y
 
 
@@ -131,7 +134,9 @@ def run_pipeline() -> None:
 
     # 6. Perform hyperparameter tuning on the best architecture
     print(f"\nTuning hyperparameters on {best_model_name}...")
-    tuned_model, best_params = tune_best_model(X_train_processed, y_train, best_model_name, cv)
+    tuned_model, best_params = tune_best_model(
+        X_train_processed, y_train, best_model_name, cv
+    )
     print(f"Optimised hyperparameters: {best_params}")
 
     # Re-fit the best model on full training dataset
@@ -147,7 +152,9 @@ def run_pipeline() -> None:
     print(f"Test Accuracy: {eval_metrics['accuracy']:.5f}")
     print(f"True Positive Rate (TPR): {eval_metrics['tpr']:.5f}")
     print(f"True Negative Rate (TNR): {eval_metrics['tnr']:.5f}")
-    print(f"False Positive Rate (FPR): {eval_metrics['fpr']:.5f} (Security Evasion Risk)")
+    print(
+        f"False Positive Rate (FPR): {eval_metrics['fpr']:.5f} (Security Evasion Risk)"
+    )
     print(f"False Negative Rate (FNR): {eval_metrics['fnr']:.5f} (Infection Slip Risk)")
 
     # Save training history and evaluation metrics to files/training_metrics.json

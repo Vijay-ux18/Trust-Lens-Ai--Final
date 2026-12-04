@@ -4,14 +4,14 @@ Calculates mathematical local feature contributions from Random Forest decision 
 Maps feature influences to clear, non-technical explanations for security auditing.
 """
 
-from typing import Any, Dict, List
+from typing import Any
 
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 
 # Map PE feature names to readable, non-technical explanations
-EXPLANATION_MESSAGES: Dict[str, str] = {
+EXPLANATION_MESSAGES: dict[str, str] = {
     "num__SectionsMaxEntropy": (
         "High sections entropy (randomness of code blocks) indicates that parts of the file are "
         "packed or encrypted. This is a common evasion technique used by malware authors to hide payloads."
@@ -59,8 +59,8 @@ DEFAULT_EXPLANATION = "The value of this PE header attribute deviates significan
 
 
 def explain_prediction(
-    model: Any, preprocessor: Any, raw_features: Dict[str, Any], target_class: int
-) -> Dict[str, Any]:
+    model: Any, preprocessor: Any, raw_features: dict[str, Any], target_class: int
+) -> dict[str, Any]:
     """
     Compute local feature contributions for the predicted class by parsing Random Forest tree paths.
     Returns sorted lists of features pushing toward benign (legitimate) or malicious.
@@ -102,7 +102,9 @@ def explain_prediction(
             # X_processed values must be converted to float numpy array
             x_val = x_values
             path_sparse = dt.decision_path(x_val)
-            path_nodes = path_sparse.indices[path_sparse.indptr[0] : path_sparse.indptr[1]]
+            path_nodes = path_sparse.indices[
+                path_sparse.indptr[0] : path_sparse.indptr[1]
+            ]
 
             # Extract tree structures
             values = dt.tree_.value  # shape (n_nodes, 1, n_classes)
@@ -153,7 +155,7 @@ def explain_prediction(
     contrib_list.sort(key=lambda x: abs(x["contribution"]), reverse=True)
 
     # 4. Map top features to non-technical explanations
-    explanations: List[Dict[str, Any]] = []
+    explanations: list[dict[str, Any]] = []
     for c in contrib_list[:3]:  # Top 3 influencers
         feat_name = c["feature"]
         clean_name = feat_name.replace("num__", "").replace("cat__", "")

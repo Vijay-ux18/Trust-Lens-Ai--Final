@@ -7,7 +7,6 @@ the trained model, scaler, and metrics JSON.
 
 import json
 from pathlib import Path
-from typing import Tuple
 
 import joblib
 import numpy as np
@@ -32,7 +31,7 @@ def _safe_rate(numerator: int, denominator: int) -> float:
 
 def generate_synthetic_data(
     num_samples: int = 5000, seed: int = 42
-) -> Tuple[pd.DataFrame, pd.Series]:
+) -> tuple[pd.DataFrame, pd.Series]:
     """Generate a balanced synthetic feature dataset across benign and malicious profiles."""
     rng = np.random.default_rng(seed)
     records = []
@@ -228,7 +227,9 @@ def train_multiformat_pipeline(num_samples: int = 10000) -> None:
         "fpr": fpr,
         "fnr": fnr,
         "classification_report": report,
-        "feature_importances": dict(zip(X.columns, model.feature_importances_.tolist())),
+        "feature_importances": dict(
+            zip(X.columns, model.feature_importances_.tolist())
+        ),
     }
 
     with METRICS_PATH.open("w", encoding="utf-8") as f:

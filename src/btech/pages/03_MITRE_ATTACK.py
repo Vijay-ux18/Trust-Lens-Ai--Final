@@ -3,7 +3,6 @@ MITRE ATT&CK Analysis page for TrustLens AI.
 Maps detected binary behaviors to attacker tactics and techniques.
 """
 
-import pandas as pd
 import streamlit as st
 
 # Configure page settings
@@ -113,7 +112,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown("<h1 class='page-title'>🎯 MITRE ATT&CK Analysis</h1>", unsafe_allow_html=True)
+st.markdown(
+    "<h1 class='page-title'>🎯 MITRE ATT&CK Analysis</h1>", unsafe_allow_html=True
+)
 st.markdown(
     "<p class='page-desc'>Maps structural anomalies and flagged metrics detected in code layers directly to adversary tactics and techniques.</p>",
     unsafe_allow_html=True,
@@ -130,6 +131,7 @@ st.sidebar.markdown(
     """,
     unsafe_allow_html=True,
 )
+
 
 # Resolution helper function mapping structural alerts to MITRE tactics
 def map_anomaly_to_mitre(anomaly: str) -> dict:
@@ -215,11 +217,15 @@ def map_anomaly_to_mitre(anomaly: str) -> dict:
         }
     return None
 
+
 # Check for last scan anomalies in session state
 last_scan_name = st.session_state.get("last_scan_name", None)
 last_scan_anomalies = st.session_state.get("last_scan_anomalies", [])
 
-st.markdown("<h3 style='font-family: Outfit; font-weight: 700; font-size: 1.4rem; color: #f8fafc !important; margin-bottom: 1.2rem;'>🔍 Active Scan Mappings</h3>", unsafe_allow_html=True)
+st.markdown(
+    "<h3 style='font-family: Outfit; font-weight: 700; font-size: 1.4rem; color: #f8fafc !important; margin-bottom: 1.2rem;'>🔍 Active Scan Mappings</h3>",
+    unsafe_allow_html=True,
+)
 
 if last_scan_name:
     st.write(f"Correlating detected anomalies for file: **{last_scan_name}**")
@@ -247,10 +253,10 @@ if last_scan_name:
             st.markdown(
                 f"""
                 <div class="mitre-card">
-                    <span class="technique-id">{item['MITRE Technique IDs']}</span>
-                    <span class="tactic-badge">{item['ATT&CK Tactic']}</span>
-                    <div class="mitre-title">{item['Detected Behaviour']}</div>
-                    <div class="mitre-desc">{item['Simple Human Explanation']}</div>
+                    <span class="technique-id">{item["MITRE Technique IDs"]}</span>
+                    <span class="tactic-badge">{item["ATT&CK Tactic"]}</span>
+                    <div class="mitre-title">{item["Detected Behaviour"]}</div>
+                    <div class="mitre-desc">{item["Simple Human Explanation"]}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -275,10 +281,10 @@ if last_scan_name:
             for item in resolved_mappings:
                 tech_html += f"""
                 <tr>
-                    <td><strong>{item['ATT&CK Tactic']}</strong><br><span style="color:#ef4444; font-family:monospace;">{item['MITRE Technique IDs']}</span></td>
-                    <td><span style="background-color:#f1f5f9; padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.85rem;">{item['Mapping Rules']}</span></td>
-                    <td>{item['Detection Logic']}</td>
-                    <td><span style="color:#475569; font-size:0.85rem;">{item['Technical Notes']}</span></td>
+                    <td><strong>{item["ATT&CK Tactic"]}</strong><br><span style="color:#ef4444; font-family:monospace;">{item["MITRE Technique IDs"]}</span></td>
+                    <td><span style="background-color:#f1f5f9; padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.85rem;">{item["Mapping Rules"]}</span></td>
+                    <td>{item["Detection Logic"]}</td>
+                    <td><span style="color:#475569; font-size:0.85rem;">{item["Technical Notes"]}</span></td>
                 </tr>
                 """
             tech_html += "</tbody></table>"

@@ -3,7 +3,6 @@ TrustLens AI Web Application.
 Main landing page and portal.
 """
 
-import os
 import streamlit as st
 
 # Configure page settings
@@ -222,7 +221,10 @@ st.markdown(
 col_content, col_sidebar = st.columns([2, 1])
 
 with col_content:
-    st.markdown("<h2 class='section-header'>🛡️ Pre-Execution File Protection</h2>", unsafe_allow_html=True)
+    st.markdown(
+        "<h2 class='section-header'>🛡️ Pre-Execution File Protection</h2>",
+        unsafe_allow_html=True,
+    )
     st.markdown(
         """
         Conventional security gateways rely heavily on signature matching or execution-based sandboxes. Signature database matches fail against polymorphic variants, while dynamic execution sandboxes suffer from evasion traps and long execution delays.
@@ -234,8 +236,10 @@ with col_content:
         - **Adversary Tactics Attribution**: Correlates file anomalies to specific MITRE ATT&CK T-codes.
         """
     )
-    
-    st.markdown("<h2 class='section-header'>🧭 Navigation Guide</h2>", unsafe_allow_html=True)
+
+    st.markdown(
+        "<h2 class='section-header'>🧭 Navigation Guide</h2>", unsafe_allow_html=True
+    )
     st.markdown(
         """
         - **📤 Upload & Predict**: Select this page to drag-and-drop binaries, documents, archives, or scripts for risk scoring, dynamic checklists, and ReportLab PDF security report exports.

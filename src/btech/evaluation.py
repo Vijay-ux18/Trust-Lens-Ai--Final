@@ -3,7 +3,7 @@ Module 2b: ML Model Evaluation.
 Handles stratified cross-validation evaluation and final holdout metric calculations.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import numpy as np
 from sklearn.metrics import (
@@ -17,8 +17,8 @@ from sklearn.model_selection import cross_val_score
 
 
 def evaluate_with_cv(
-    models: Dict[str, Any], X: Any, y: Any, cv: Any
-) -> Dict[str, Dict[str, float]]:
+    models: dict[str, Any], X: Any, y: Any, cv: Any
+) -> dict[str, dict[str, float]]:
     """
     Evaluate candidate models using Stratified K-Fold cross-validation.
     Returns calculated mean accuracy, precision, recall, and f1 scores.
@@ -42,7 +42,7 @@ def evaluate_with_cv(
     return cv_results
 
 
-def compute_evaluation_metrics(y_true: Any, y_pred: Any) -> Dict[str, Any]:
+def compute_evaluation_metrics(y_true: Any, y_pred: Any) -> dict[str, Any]:
     """
     Compute classification metrics: Accuracy, TPR, TNR, FPR, FNR, and Confusion Matrix.
     """

@@ -5,7 +5,7 @@ Office Document Static Analyzers (Word, Excel, PowerPoint).
 import io
 import re
 import zipfile
-from typing import Any, Dict
+from typing import Any
 
 from btech.analyzers.base import BaseAnalyzer, calculate_entropy
 
@@ -18,7 +18,7 @@ class DocAnalyzer(BaseAnalyzer):
     def can_handle(self, extension: str, file_bytes: bytes) -> bool:
         return extension in ["doc", "docx", "docm"]
 
-    def extract_features(self, file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    def extract_features(self, file_bytes: bytes, filename: str) -> dict[str, Any]:
         has_macros = 0
         link_count = 0
         embedded_count = 0
@@ -32,18 +32,26 @@ class DocAnalyzer(BaseAnalyzer):
                     if any("vbaProject.bin" in name for name in names):
                         has_macros = 1
                     # Count files in embeddings directory
-                    embedded_count = sum(1 for name in names if "word/embeddings/" in name)
+                    embedded_count = sum(
+                        1 for name in names if "word/embeddings/" in name
+                    )
                     # Count hyperlinks inside rels files
                     for name in names:
                         if name.endswith(".rels"):
                             rels_content = z.read(name)
-                            link_count += len(re.findall(b'TargetMode="External"', rels_content))
+                            link_count += len(
+                                re.findall(b'TargetMode="External"', rels_content)
+                            )
             except Exception:
                 pass
         else:
             # Legacy binary format (.doc)
             # Scan bytes for macro keywords
-            if b"vbaProject" in file_bytes or b"VBA" in file_bytes or b"_VBA_PROJECT" in file_bytes:
+            if (
+                b"vbaProject" in file_bytes
+                or b"VBA" in file_bytes
+                or b"_VBA_PROJECT" in file_bytes
+            ):
                 has_macros = 1
             # Check for binary URL structures
             link_count = len(re.findall(b"http://|https://", file_bytes, re.IGNORECASE))
@@ -72,7 +80,7 @@ class ExcelAnalyzer(BaseAnalyzer):
     def can_handle(self, extension: str, file_bytes: bytes) -> bool:
         return extension in ["xls", "xlsx", "xlsm"]
 
-    def extract_features(self, file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    def extract_features(self, file_bytes: bytes, filename: str) -> dict[str, Any]:
         has_macros = 0
         hidden_sheets = 0
         formula_count = 0
@@ -95,7 +103,9 @@ class ExcelAnalyzer(BaseAnalyzer):
                     for name in names:
                         if "xl/worksheets/sheet" in name and name.endswith(".xml"):
                             sheet_xml = z.read(name)
-                            formula_count += len(re.findall(b"<f\\s|&lt;f\\s|<f>", sheet_xml))
+                            formula_count += len(
+                                re.findall(b"<f\\s|&lt;f\\s|<f>", sheet_xml)
+                            )
             except Exception:
                 pass
         else:
@@ -106,7 +116,9 @@ class ExcelAnalyzer(BaseAnalyzer):
             formula_count = len(re.findall(b"Formula", file_bytes, re.IGNORECASE))
             if b"BOUNDSHEET" in file_bytes:
                 # Basic check for hidden sheets in legacy stream
-                hidden_sheets = len(re.findall(b"BOUNDSHEET.*\\x01|BOUNDSHEET.*\\x02", file_bytes))
+                hidden_sheets = len(
+                    re.findall(b"BOUNDSHEET.*\\x01|BOUNDSHEET.*\\x02", file_bytes)
+                )
 
         file_format = "Excel Spreadsheet"
         if filename.endswith(".xlsm"):
@@ -130,7 +142,7 @@ class PowerPointAnalyzer(BaseAnalyzer):
     def can_handle(self, extension: str, file_bytes: bytes) -> bool:
         return extension in ["ppt", "pptx", "pptm"]
 
-    def extract_features(self, file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    def extract_features(self, file_bytes: bytes, filename: str) -> dict[str, Any]:
         has_macros = 0
         link_count = 0
         media_count = 0
@@ -145,7 +157,9 @@ class PowerPointAnalyzer(BaseAnalyzer):
                     for name in names:
                         if name.endswith(".rels"):
                             rels_content = z.read(name)
-                            link_count += len(re.findall(b'TargetMode="External"', rels_content))
+                            link_count += len(
+                                re.findall(b'TargetMode="External"', rels_content)
+                            )
             except Exception:
                 pass
         else:

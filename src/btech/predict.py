@@ -7,7 +7,7 @@ normalizes features, and returns trust scores, risk levels, and explanations.
 import logging
 import math
 import os
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import joblib
 import pandas as pd
@@ -66,7 +66,7 @@ def _detect_signature(file_bytes: bytes) -> str:
     return "UNKNOWN"
 
 
-def _check_extension_mismatch(ext: str, detected_type: str) -> Tuple[bool, str]:
+def _check_extension_mismatch(ext: str, detected_type: str) -> tuple[bool, str]:
     mismatch_msg = "File content/signature does not match declared extension"
     if ext == "txt" and detected_type in ["pdf", "pe", "zip/ooxml"]:
         return True, mismatch_msg
@@ -74,7 +74,15 @@ def _check_extension_mismatch(ext: str, detected_type: str) -> Tuple[bool, str]:
         return True, mismatch_msg
     if ext in ["exe", "dll", "sys"] and detected_type not in ["pe", "UNKNOWN"]:
         return True, mismatch_msg
-    if ext in ["zip", "docx", "xlsx", "pptx", "docm", "xlsm", "pptm"] and detected_type not in [
+    if ext in [
+        "zip",
+        "docx",
+        "xlsx",
+        "pptx",
+        "docm",
+        "xlsm",
+        "pptm",
+    ] and detected_type not in [
         "zip/ooxml",
         "UNKNOWN",
     ]:
@@ -115,7 +123,7 @@ class TrustLensPredictor:
         self.pe_preprocessor: Any = None
         self.is_pe_loaded = False
 
-        self.analyzers: List[BaseAnalyzer] = [
+        self.analyzers: list[BaseAnalyzer] = [
             ExecutableAnalyzer(),
             PDFAnalyzer(),
             DocAnalyzer(),
@@ -144,7 +152,9 @@ class TrustLensPredictor:
                         "Security Block: Loading model asset outside workspace is forbidden."
                     )
 
-        model = joblib.load(self.model_path) if os.path.exists(self.model_path) else None
+        model = (
+            joblib.load(self.model_path) if os.path.exists(self.model_path) else None
+        )
         preprocessor = (
             joblib.load(self.preprocessor_path)
             if os.path.exists(self.preprocessor_path)
@@ -158,7 +168,9 @@ class TrustLensPredictor:
             self.is_loaded = False
 
         pe_model = (
-            joblib.load(self.pe_model_path) if os.path.exists(self.pe_model_path) else None
+            joblib.load(self.pe_model_path)
+            if os.path.exists(self.pe_model_path)
+            else None
         )
         pe_preprocessor = (
             joblib.load(self.pe_preprocessor_path)
@@ -172,14 +184,16 @@ class TrustLensPredictor:
         else:
             self.is_pe_loaded = False
 
-    def predict_file(self, file_bytes: bytes, filename: str = "") -> Dict[str, Any]:
+    def predict_file(self, file_bytes: bytes, filename: str = "") -> dict[str, Any]:
         """Extract features from a file and return trust score, risk level, and explanations."""
         file_bytes = file_bytes or b""
         ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
         detected_type = _detect_signature(file_bytes)
-        extension_mismatch, mismatch_reason = _check_extension_mismatch(ext, detected_type)
+        extension_mismatch, mismatch_reason = _check_extension_mismatch(
+            ext, detected_type
+        )
 
-        selected_analyzer: Optional[BaseAnalyzer] = None
+        selected_analyzer: BaseAnalyzer | None = None
         for analyzer in self.analyzers:
             if analyzer.can_handle(ext, file_bytes):
                 selected_analyzer = analyzer
@@ -205,7 +219,12 @@ class TrustLensPredictor:
         try:
             features = selected_analyzer.extract_features(file_bytes, filename)
         except (ValueError, KeyError, TypeError, ZeroDivisionError, OSError) as exc:
-            logger.warning("Analyzer %s failed on %s: %s", type(selected_analyzer).__name__, filename, exc)
+            logger.warning(
+                "Analyzer %s failed on %s: %s",
+                type(selected_analyzer).__name__,
+                filename,
+                exc,
+            )
             features = {
                 "file_size_kb": len(file_bytes) / 1024.0,
                 "entropy": _byte_entropy(file_bytes),
@@ -219,13 +238,22 @@ class TrustLensPredictor:
         features["detected_type"] = detected_type
 
         common_features = FeatureNormalizer.map_to_common_vector(features, filename)
-        rule_explanations, recommendations = self._generate_explanations_and_recs(common_features)
+        rule_explanations, recommendations = self._generate_explanations_and_recs(
+            common_features
+        )
 
-        is_pe = isinstance(selected_analyzer, ExecutableAnalyzer) and "parsing_error" not in features
+        is_pe = (
+            isinstance(selected_analyzer, ExecutableAnalyzer)
+            and "parsing_error" not in features
+        )
 
         if is_pe and self.is_pe_loaded:
-            ordered_cols = list(getattr(self.pe_preprocessor, "feature_names_in_", features.keys()))
-            feat_df = pd.DataFrame([features]).reindex(columns=ordered_cols, fill_value=0.0)
+            ordered_cols = list(
+                getattr(self.pe_preprocessor, "feature_names_in_", features.keys())
+            )
+            feat_df = pd.DataFrame([features]).reindex(
+                columns=ordered_cols, fill_value=0.0
+            )
             X_scaled = self.pe_preprocessor.transform(feat_df)
             probs = self.pe_model.predict_proba(X_scaled)[0]
             prediction = int(self.pe_model.predict(X_scaled)[0])
@@ -235,10 +263,14 @@ class TrustLensPredictor:
             )
         else:
             if not self.is_loaded:
-                raise RuntimeError("ML Models are not loaded. Cannot perform prediction.")
+                raise RuntimeError(
+                    "ML Models are not loaded. Cannot perform prediction."
+                )
 
             ordered_cols = FeatureNormalizer.get_feature_list()
-            feat_df = pd.DataFrame([common_features]).reindex(columns=ordered_cols, fill_value=0.0)
+            feat_df = pd.DataFrame([common_features]).reindex(
+                columns=ordered_cols, fill_value=0.0
+            )
             X_scaled = self.preprocessor.transform(feat_df)
             probs = self.model.predict_proba(X_scaled)[0]
             prediction = int(self.model.predict(X_scaled)[0])
@@ -275,7 +307,7 @@ class TrustLensPredictor:
             )
         elif risk_category == "Medium":
             short_explanation = (
-                f"The target file is profiled at Medium Risk. Missing memory mitigations or low-level "
+                "The target file is profiled at Medium Risk. Missing memory mitigations or low-level "
                 "obfuscation signals are active. Verify source credentials before loading."
             )
         else:
@@ -285,7 +317,7 @@ class TrustLensPredictor:
                 "suggest signature evasion attempts."
             )
 
-        reasons: List[str] = []
+        reasons: list[str] = []
         file_format = str(features.get("file_format", ""))
         entropy = float(features.get("entropy", 0.0) or 0.0)
 
@@ -367,11 +399,17 @@ class TrustLensPredictor:
             if susp > 0:
                 if susp_paths:
                     for path in susp_paths[:3]:
-                        reasons.append(f"Suspicious content detected in nested archive: {path}")
+                        reasons.append(
+                            f"Suspicious content detected in nested archive: {path}"
+                        )
                     if len(susp_paths) > 3:
-                        reasons.append(f"...and {len(susp_paths) - 3} more suspicious nested files")
+                        reasons.append(
+                            f"...and {len(susp_paths) - 3} more suspicious nested files"
+                        )
                 else:
-                    reasons.append(f"Nested archive analyzed\nSuspicious nested files: {susp}")
+                    reasons.append(
+                        f"Nested archive analyzed\nSuspicious nested files: {susp}"
+                    )
             if limited == 1:
                 reasons.append("Maximum nested archive analysis depth reached")
 
@@ -405,9 +443,7 @@ class TrustLensPredictor:
             reasons.append("General security profile anomalies identified")
 
         if trust_score >= 80.0:
-            recommendation = (
-                "No significant static indicators detected; further organizational security controls are recommended."
-            )
+            recommendation = "No significant static indicators detected; further organizational security controls are recommended."
         elif trust_score >= 50.0:
             recommendation = "Verify compiler and source credentials before loading."
         else:
@@ -432,10 +468,10 @@ class TrustLensPredictor:
         }
 
     def _generate_explanations_and_recs(
-        self, common_features: Dict[str, Any]
-    ) -> Tuple[List[str], List[str]]:
-        alerts: List[str] = []
-        recs: List[str] = []
+        self, common_features: dict[str, Any]
+    ) -> tuple[list[str], list[str]]:
+        alerts: list[str] = []
+        recs: list[str] = []
 
         if common_features.get("has_masquerading", 0.0) == 1.0:
             alerts.append(
@@ -456,7 +492,9 @@ class TrustLensPredictor:
             alerts.append(
                 "Encrypted content detected: The file is packed or password-protected, blocking deep scans."
             )
-            recs.append("Request decryption credentials or run scans inside isolated sandbox.")
+            recs.append(
+                "Request decryption credentials or run scans inside isolated sandbox."
+            )
         if common_features.get("has_network_indicators", 0.0) == 1.0:
             alerts.append(
                 "Hyperlink/URI indicators found: Active target connections or network downloads detected."
@@ -464,7 +502,9 @@ class TrustLensPredictor:
             recs.append("Audit target URLs to ensure compliance.")
 
         if not alerts:
-            recs.append("Clean Scan: Executable checks match benign baseline distributions.")
+            recs.append(
+                "Clean Scan: Executable checks match benign baseline distributions."
+            )
             recs.append("Normal usage allowed.")
 
         return alerts, recs

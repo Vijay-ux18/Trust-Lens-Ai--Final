@@ -36,7 +36,9 @@ def test_train_candidate_models() -> None:
 @patch("btech.training.RandomizedSearchCV")
 def test_tune_best_model(mock_search_class: MagicMock) -> None:
     """Verify hyperparameter search is set up and fits correctly using simple mock."""
-    X_train = pd.DataFrame({"num__Machine": [332] * 10, "num__SizeOfOptionalHeader": [224] * 10})
+    X_train = pd.DataFrame(
+        {"num__Machine": [332] * 10, "num__SizeOfOptionalHeader": [224] * 10}
+    )
     y_train = pd.Series([1, 0] * 5)
 
     # Mock search instance return values

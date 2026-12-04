@@ -87,7 +87,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown("<h1 class='page-title'>📊 Security Operations Dashboard</h1>", unsafe_allow_html=True)
+st.markdown(
+    "<h1 class='page-title'>📊 Security Operations Dashboard</h1>",
+    unsafe_allow_html=True,
+)
 st.markdown(
     "<p class='page-desc'>Review real-time threat telemetry, risk distributions, and compliance history compiled during your active analysis session.</p>",
     unsafe_allow_html=True,
@@ -126,13 +129,19 @@ if scan_count == 0:
 else:
     # 1. Statistical calculations
     safe_count = sum(
-        1 for item in st.session_state.scan_history if item.get("risk_category") in ["Safe", "Low"]
+        1
+        for item in st.session_state.scan_history
+        if item.get("risk_category") in ["Safe", "Low"]
     )
     suspicious_count = sum(
-        1 for item in st.session_state.scan_history if item.get("risk_category") == "Medium"
+        1
+        for item in st.session_state.scan_history
+        if item.get("risk_category") == "Medium"
     )
     high_risk_count = sum(
-        1 for item in st.session_state.scan_history if item.get("risk_category") in ["High", "Critical"]
+        1
+        for item in st.session_state.scan_history
+        if item.get("risk_category") in ["High", "Critical"]
     )
 
     # Render Premium Stat Cards
@@ -164,8 +173,11 @@ else:
     col_left, col_right = st.columns([1, 1.2], gap="large")
 
     with col_left:
-        st.markdown("<h3 style='font-family: Outfit; font-weight: 700; font-size: 1.4rem; color: #f8fafc !important; margin-bottom: 1.2rem;'>🎯 Risk Profile Distribution</h3>", unsafe_allow_html=True)
-        
+        st.markdown(
+            "<h3 style='font-family: Outfit; font-weight: 700; font-size: 1.4rem; color: #f8fafc !important; margin-bottom: 1.2rem;'>🎯 Risk Profile Distribution</h3>",
+            unsafe_allow_html=True,
+        )
+
         levels = ["Safe & Low", "Suspicious (Medium)", "High & Critical"]
         counts = [safe_count, suspicious_count, high_risk_count]
         df_dist = pd.DataFrame({"Risk Group": levels, "Count": counts})
@@ -183,22 +195,25 @@ else:
             hole=0.45,
         )
         fig_dist.update_traces(
-            textposition="inside", 
+            textposition="inside",
             textinfo="percent+label",
-            marker=dict(line=dict(color='#ffffff', width=2))
+            marker=dict(line=dict(color="#ffffff", width=2)),
         )
         fig_dist.update_layout(
-            showlegend=False, 
-            margin=dict(t=15, b=15, l=15, r=15), 
+            showlegend=False,
+            margin=dict(t=15, b=15, l=15, r=15),
             height=300,
             paper_bgcolor="rgba(0,0,0,0)",
         )
-        
+
         st.plotly_chart(fig_dist, use_container_width=True)
 
     with col_right:
-        st.markdown("<h3 style='font-family: Outfit; font-weight: 700; font-size: 1.4rem; color: #f8fafc !important; margin-bottom: 1.2rem;'>📜 Active Session History</h3>", unsafe_allow_html=True)
-        
+        st.markdown(
+            "<h3 style='font-family: Outfit; font-weight: 700; font-size: 1.4rem; color: #f8fafc !important; margin-bottom: 1.2rem;'>📜 Active Session History</h3>",
+            unsafe_allow_html=True,
+        )
+
         records = []
         for item in reversed(st.session_state.scan_history):
             records.append(

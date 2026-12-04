@@ -6,7 +6,7 @@ Hides all raw metadata, feature vectors, thresholds, and developer metrics.
 
 import io
 from datetime import datetime
-from typing import Any, Dict, List
+from typing import Any
 
 import matplotlib
 
@@ -16,7 +16,14 @@ import matplotlib.pyplot as plt
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    Image,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 
 def generate_trust_donut_chart(trust_score: float) -> io.BytesIO:
@@ -58,9 +65,9 @@ def generate_trust_donut_chart(trust_score: float) -> io.BytesIO:
 
 def generate_pdf_report(
     filename: str,
-    metadata: Dict[str, Any],
-    result: Dict[str, Any],
-    explanation_data: Dict[str, Any],
+    metadata: dict[str, Any],
+    result: dict[str, Any],
+    explanation_data: dict[str, Any],
 ) -> bytes:
     """
     Compile a professionally formatted PDF security profile report.
@@ -68,7 +75,12 @@ def generate_pdf_report(
     """
     pdf_buffer = io.BytesIO()
     doc = SimpleDocTemplate(
-        pdf_buffer, pagesize=letter, leftMargin=50, rightMargin=50, topMargin=50, bottomMargin=50
+        pdf_buffer,
+        pagesize=letter,
+        leftMargin=50,
+        rightMargin=50,
+        topMargin=50,
+        bottomMargin=50,
     )
 
     styles = getSampleStyleSheet()
@@ -287,7 +299,9 @@ def generate_pdf_report(
 
     rec_rows = []
     for rec in recommendations:
-        rec_rows.append([Paragraph("•", meta_label_style), Paragraph(rec, rec_item_style)])
+        rec_rows.append(
+            [Paragraph("•", meta_label_style), Paragraph(rec, rec_item_style)]
+        )
 
     rec_table = Table(rec_rows, colWidths=[15, 497])
     rec_table.setStyle(
