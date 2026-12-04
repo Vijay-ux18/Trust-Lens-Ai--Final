@@ -56,6 +56,7 @@ def test_metrics_validity():
     assert metrics["accuracy"] >= 0.0 and metrics["accuracy"] <= 1.0
     assert metrics["roc_auc"] >= 0.0 and metrics["roc_auc"] <= 1.0
 
+@pytest.mark.skipif(not os.path.exists(DATASET_PATH), reason="Dataset not present")
 def test_model_loadable():
     import joblib
     model_path = os.path.join(OUTPUT_DIR, "best_rf_model.joblib")

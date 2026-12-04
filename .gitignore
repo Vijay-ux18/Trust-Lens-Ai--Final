@@ -7,3 +7,12 @@ env/
 .streamlit/secrets.toml
 .DS_Store
 *.log
+
+# Virtual environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
